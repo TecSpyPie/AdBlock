@@ -6,9 +6,15 @@ WHOLE PC (every browser and app) by pointing them at 0.0.0.0 in the Windows
 hosts file. One button on/off, plus a Settings window to tune everything.
 
 RUN IT (if Python is installed)
-  Double-click  AdShield.pyw
-  Windows asks for administrator permission -- that's expected; the hosts file
-  is protected, so the app needs admin to switch blocking on and off.
+  Double-click  AdShield.pyw  -- it should pop a Windows admin (UAC) prompt;
+  click Yes. The hosts file is protected, so Ad Shield needs admin to switch
+  blocking on and off (and to change categories / the YouTube toggle while
+  blocking is ON).
+
+  If double-clicking AdShield.pyw does NOT ask for admin:
+    Double-click  run-adshield-as-admin.bat  instead -- it forces the UAC
+    prompt. (Windows doesn't offer "Run as administrator" on .pyw files, which
+    is why this helper exists.) The built .exe always prompts for admin too.
 
 MAKE A STANDALONE .EXE (no Python needed afterwards)
   Double-click  build-adshield-windows.bat

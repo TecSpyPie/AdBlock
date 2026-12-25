@@ -224,7 +224,8 @@ def is_admin():
 def relaunch_as_admin():
     import ctypes
     params = " ".join('"%s"' % a for a in sys.argv)
-    ctypes.windll.shell32.ShellExecuteW(None, "runas", sys.executable, params, None, 1)
+    # ShellExecuteW returns >32 on success; <=32 means UAC was declined/failed.
+    return ctypes.windll.shell32.ShellExecuteW(None, "runas", sys.executable, params, None, 1)
 
 
 def read_hosts():
@@ -782,10 +783,12 @@ def run_gui():
 def main():
     if os.name == "nt" and not is_admin():
         try:
-            relaunch_as_admin()
-            return
+            if relaunch_as_admin() > 32:
+                return   # an elevated copy is starting; this one steps aside
         except Exception:
             pass
+        # elevation was declined or unavailable: open anyway so the user still
+        # sees the window and the clear "run as administrator" guidance.
     run_gui()
 
 
