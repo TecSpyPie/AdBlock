@@ -269,7 +269,7 @@ def flush_dns():
         pass
 
 
-def fetch_url(url, timeout=45):
+def fetch_url(url, timeout=25):
     req = urllib.request.Request(url, headers={"User-Agent": "AdShield/%s" % VERSION})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return r.read().decode("utf-8", "replace")
@@ -551,6 +551,10 @@ def run_gui():
         threading.Thread(target=work, daemon=True).start()
 
     def do_update():
+        if state["busy"]:
+            messagebox.showinfo(APP_NAME, "Ad Shield is already updating the lists - "
+                                "give it a few seconds, then try again.")
+            return
         on_cats = [k for k in CAT_URL if settings["categories"].get(k)]
         fetch_categories(on_cats or ["ads"])
 
