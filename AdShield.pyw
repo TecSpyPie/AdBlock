@@ -323,7 +323,7 @@ def load_settings():
     s.setdefault("enabled", False)
     s.setdefault("whitelist", [])
     s.setdefault("custom_block", [])
-    s.setdefault("block_youtube", False)
+    s.setdefault("block_youtube", True)
     s.setdefault("start_with_windows", False)
     s.setdefault("minimise_to_tray", True)
     s.setdefault("autoupdate_days", 3)
