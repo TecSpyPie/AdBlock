@@ -400,7 +400,7 @@ def run_gui():
 
     root = tk.Tk()
     root.title("%s %s" % (APP_NAME, VERSION))
-    root.geometry("460x400")
+    root.geometry("460x440")
     root.resizable(False, False)
     root.configure(bg=BG)
     try:
@@ -413,6 +413,30 @@ def run_gui():
     tk.Label(root, text="Ad Shield", font=("Segoe UI", 22, "bold"), fg=FG, bg=BG).pack(pady=(16, 2))
     tk.Label(root, text="System-wide ad & tracker blocker", font=("Segoe UI", 10),
              fg=MUTED, bg=BG).pack()
+
+    # If we're not elevated, nothing can be written to the hosts file. Say so
+    # plainly and give a one-click way to relaunch with admin rights.
+    admin_now = (os.name != "nt") or is_admin()
+    if not admin_now:
+        warn = tk.Frame(root, bg="#3d1418")
+        warn.pack(fill="x", padx=12, pady=(8, 0))
+        tk.Label(warn, text="\u26a0 Not running as administrator -\nblocking changes can't be saved.",
+                 bg="#3d1418", fg="#ffb3ba", font=("Segoe UI", 9, "bold"),
+                 justify="left").pack(side="left", padx=8, pady=6)
+
+        def restart_admin():
+            try:
+                if relaunch_as_admin() > 32:
+                    root.destroy()
+                    return
+            except Exception:
+                pass
+            messagebox.showwarning(APP_NAME, "Windows didn't grant admin.\nClick Yes on the "
+                                   "prompt, or use run-adshield-as-admin.bat.")
+        tk.Button(warn, text="Restart as admin", command=restart_admin, relief="flat",
+                  bg="#f85149", fg="white", font=("Segoe UI", 9, "bold"),
+                  cursor="hand2", padx=8).pack(side="right", padx=8, pady=6)
+
     status = tk.Label(root, text="", font=("Segoe UI", 15, "bold"), bg=BG)
     status.pack(pady=(16, 6))
     count_lbl = tk.Label(root, text="", font=("Segoe UI", 9), fg=MUTED, bg=BG, wraplength=420)
