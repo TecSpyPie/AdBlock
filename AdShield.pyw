@@ -241,7 +241,12 @@ def backup_once():
 
 def write_hosts(text):
     backup_once()
-    with open(hosts_path(), "w", encoding="utf-8") as f:
+    p = hosts_path()
+    try:
+        os.chmod(p, 0o666)   # clear the read-only attribute if it's set
+    except Exception:
+        pass
+    with open(p, "w", encoding="utf-8") as f:
         f.write(text)
 
 
@@ -454,8 +459,19 @@ def run_gui():
             apply_now()
             save_settings(settings)
             return True
-        except PermissionError:
-            messagebox.showerror(APP_NAME, "Couldn't write the hosts file.\nPlease run Ad Shield as administrator.")
+        except (PermissionError, OSError) as e:
+            if not ((os.name != "nt") or is_admin()):
+                messagebox.showerror(APP_NAME, "Couldn't write the hosts file - Ad Shield "
+                    "isn't running as administrator.\nUse Run-AdShield-Admin.vbs, or the built .exe.")
+            else:
+                messagebox.showerror(APP_NAME,
+                    "Windows blocked writing the hosts file - even though Ad Shield IS running as "
+                    "administrator.\n\nThis is almost always Controlled Folder Access (ransomware "
+                    "protection), a third-party antivirus, or security software guarding the hosts "
+                    "file.\n\nFix: Windows Security > Virus & threat protection > Ransomware "
+                    "protection > Controlled folder access -> turn Off, or 'Allow an app through "
+                    "Controlled folder access' and add pythonw.exe (and Ad Shield.exe if you built "
+                    "it).\n\nTechnical detail:\n%s" % e)
         except Exception as e:
             messagebox.showerror(APP_NAME, "Something went wrong:\n%s" % e)
         return False
