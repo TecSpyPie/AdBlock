@@ -1,0 +1,5 @@
+# Ad Shield runs with just Python's standard library.
+# These two are OPTIONAL - only needed for the "minimise to tray" feature.
+# (The app works fine without them; the tray option is simply disabled.)
+pystray>=0.19
+pillow>=9

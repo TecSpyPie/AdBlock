@@ -1,0 +1,12 @@
+# build output
+dist/
+build/
+*.spec
+__pycache__/
+*.pyc
+# local runtime data (never commit a user's hosts/data)
+*.pem
+hosts.original
+settings.json
+cat_*.txt
+blocklist.txt
